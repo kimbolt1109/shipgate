@@ -1,0 +1,538 @@
+/* Atlassian sets the --ds- tokens, dark theme included. The fallbacks are its light values. */
+:root {
+  --stack:
+    "Atlassian Sans", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Ubuntu,
+    "Helvetica Neue", sans-serif;
+  --font-body: var(--ds-font-body, normal 400 0.875rem/1.25rem var(--stack));
+  --font-small: var(--ds-font-body-small, normal 400 0.75rem/1rem var(--stack));
+  --font-result: var(--ds-font-heading-xlarge, normal 653 1.75rem/2rem var(--stack));
+  --font-page-title: var(--ds-font-heading-medium, normal 653 1.25rem/1.5rem var(--stack));
+  --font-title: var(--ds-font-heading-small, normal 653 1rem/1.25rem var(--stack));
+  --font-subtitle: var(--ds-font-heading-xsmall, normal 653 0.875rem/1.25rem var(--stack));
+  --font-code: var(
+    --ds-font-family-code,
+    "Atlassian Mono",
+    ui-monospace,
+    Menlo,
+    Consolas,
+    monospace
+  );
+  --text: var(--ds-text, #292a2e);
+  --text-subtle: var(--ds-text-subtle, #505258);
+  --link: var(--ds-link, #1868db);
+  --surface: var(--ds-surface, #ffffff);
+  --border: var(--ds-border, #0b120e24);
+  --border-input: var(--ds-border-input, #8c8f97);
+  --border-focused: var(--ds-border-focused, #4688ec);
+  --border-selected: var(--ds-border-selected, #1868db);
+  --selected: var(--ds-background-selected, #e9f2fe);
+  --neutral: var(--ds-background-neutral, #0515240f);
+  --neutral-hovered: var(--ds-background-neutral-hovered, #0b120e24);
+  --block: var(--ds-text-danger, #ae2e24);
+  --block-surface: var(--ds-background-danger, #ffeceb);
+  --warn: var(--ds-text-warning, #9e4c00);
+  --warn-surface: var(--ds-background-warning, #fff5db);
+  --pass: var(--ds-text-success, #4c6b1f);
+  --pass-surface: var(--ds-background-success, #efffd6);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 2px;
+  background: var(--surface);
+  color: var(--text);
+  font: var(--font-body);
+  overflow-wrap: anywhere;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+dl,
+dd,
+blockquote {
+  margin: 0;
+}
+
+h1 {
+  font: var(--font-page-title);
+}
+
+h2 {
+  font: var(--font-title);
+}
+
+h3,
+h4 {
+  font: var(--font-subtitle);
+}
+
+ul {
+  display: grid;
+  gap: 4px;
+  padding-left: 16px;
+}
+
+code {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--neutral);
+  font-family: var(--font-code);
+  font-size: 0.9em;
+}
+
+.example {
+  white-space: nowrap;
+}
+
+a {
+  color: var(--link);
+}
+
+summary {
+  color: var(--text-subtle);
+  cursor: pointer;
+}
+
+details[open] > summary {
+  margin-bottom: 8px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--border-focused);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.hint,
+.notice {
+  color: var(--text-subtle);
+}
+
+.hint {
+  font: var(--font-small);
+}
+
+/* The page: versions beside the report, practice data under the versions */
+
+.page {
+  max-width: 1120px;
+  padding: 8px 4px 32px;
+}
+
+.page__header {
+  display: grid;
+  gap: 4px;
+  padding-bottom: 24px;
+}
+
+.page__header p {
+  max-width: 80ch;
+  color: var(--text-subtle);
+}
+
+.releases {
+  display: grid;
+  grid-template-columns: minmax(208px, 272px) minmax(0, 1fr);
+  grid-template-areas:
+    "versions report"
+    "extras report";
+  grid-template-rows: auto 1fr;
+  gap: 24px 24px;
+  align-items: start;
+}
+
+.versions {
+  grid-area: versions;
+}
+
+.releases__report {
+  display: grid;
+  grid-area: report;
+  gap: 12px;
+  min-width: 0;
+  max-width: 760px;
+}
+
+.releases__extras {
+  grid-area: extras;
+  min-width: 0;
+}
+
+/* Without a version there is nothing to pick: what to do next, and the practice data beside it. */
+.releases--empty {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas: "report extras";
+  grid-template-rows: auto;
+}
+
+/* Beside the explanation it starts on the same line, without the rule that sets it below a list. */
+.releases--empty .releases__extras .section {
+  padding-top: 0;
+  border-top: 0;
+}
+
+@media (max-width: 699px) {
+  .releases {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "versions"
+      "report"
+      "extras";
+    grid-template-rows: auto;
+  }
+
+  .releases--empty {
+    grid-template-areas:
+      "report"
+      "extras";
+  }
+}
+
+/* Versions */
+
+.versions {
+  display: grid;
+  gap: 8px;
+}
+
+.versions ul {
+  gap: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.versions li + li {
+  border-top: 1px solid var(--border);
+}
+
+.version {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  width: 100%;
+  padding: 8px 12px;
+  border: 0;
+  border-left: 2px solid transparent;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.version:hover {
+  background: var(--neutral);
+}
+
+.version[aria-current="true"] {
+  border-left-color: var(--border-selected);
+  background: var(--selected);
+}
+
+.version__name {
+  font-weight: 600;
+}
+
+.version__result {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.version__result--NOT_READY {
+  color: var(--block);
+}
+
+.version__result--REVIEW {
+  color: var(--warn);
+}
+
+.version__result--READY {
+  color: var(--pass);
+}
+
+.version__result--EMPTY {
+  color: var(--text-subtle);
+}
+
+/* The result: the one thing to remember */
+
+.result-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* A broken ring, so that an empty version never reads as a check mark that passed. */
+.result-icon--EMPTY {
+  stroke-dasharray: 3 2;
+}
+
+.result {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+}
+
+.result .result-icon {
+  width: 32px;
+  height: 32px;
+  stroke-width: 1.4;
+}
+
+.result__text {
+  display: grid;
+  gap: 4px;
+}
+
+.result__label {
+  font: var(--font-result);
+}
+
+.result__gap {
+  font-weight: 600;
+}
+
+.result--waiting {
+  display: block;
+  background: var(--neutral);
+  color: var(--text-subtle);
+}
+
+.result--NOT_READY {
+  background: var(--block-surface);
+}
+
+.result--NOT_READY .result-icon,
+.result--NOT_READY .result__label {
+  color: var(--block);
+}
+
+.result--REVIEW {
+  background: var(--warn-surface);
+}
+
+.result--REVIEW .result-icon,
+.result--REVIEW .result__label {
+  color: var(--warn);
+}
+
+.result--READY {
+  background: var(--pass-surface);
+}
+
+.result--READY .result-icon,
+.result--READY .result__label {
+  color: var(--pass);
+}
+
+/* Nothing was judged, so it gets no colour at all, only an outline. */
+.result--EMPTY {
+  border: 1px dashed var(--border-input);
+}
+
+.result--EMPTY .result-icon {
+  color: var(--text-subtle);
+}
+
+/* The report */
+
+.report {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.report__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.report > .button,
+.section > .button,
+.form > .button {
+  justify-self: start;
+}
+
+.note {
+  display: grid;
+  gap: 4px;
+  padding-left: 12px;
+  border-left: 2px solid var(--warn);
+}
+
+.section {
+  display: grid;
+  gap: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.releases__extras .section {
+  gap: 12px;
+}
+
+.findings {
+  gap: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.finding {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+}
+
+.finding:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.finding__label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.finding__severity {
+  font: var(--font-small);
+  font-weight: 600;
+}
+
+.finding--block .finding__severity {
+  color: var(--block);
+}
+
+.finding--warn .finding__severity {
+  color: var(--warn);
+}
+
+.finding--accepted .finding__severity,
+.finding--accepted h4 {
+  color: var(--text-subtle);
+}
+
+.finding .actions {
+  padding-top: 4px;
+}
+
+.decision {
+  display: grid;
+  gap: 4px;
+  margin: 4px 0;
+  padding-left: 12px;
+  border-left: 2px solid var(--border);
+}
+
+.pages {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 4px 12px;
+}
+
+.pages dt {
+  font-weight: 600;
+}
+
+.practice {
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+/* Controls */
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.button {
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--neutral);
+  color: var(--text);
+  font: inherit;
+  font-weight: 500;
+  line-height: 1.5rem;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--neutral-hovered);
+}
+
+.button--primary {
+  background: var(--ds-background-brand-bold, #1868db);
+  color: var(--ds-text-inverse, #ffffff);
+}
+
+.button--primary:hover {
+  background: var(--ds-background-brand-bold-hovered, #1558bc);
+}
+
+.button:disabled {
+  background: var(--ds-background-disabled, #0515240f);
+  color: var(--ds-text-disabled, #080f214a);
+  cursor: default;
+}
+
+.form {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+  font-weight: 500;
+}
+
+.field select,
+.field textarea {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid var(--border-input);
+  border-radius: 4px;
+  background: var(--ds-background-input, #ffffff);
+  color: var(--text);
+  font: var(--font-body);
+  resize: vertical;
+}
+
+.problem {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 4px;
+  background: var(--block-surface);
+  color: var(--block);
+}
