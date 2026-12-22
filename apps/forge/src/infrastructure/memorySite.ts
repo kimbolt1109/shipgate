@@ -163,6 +163,8 @@ export function createMemorySite(options: MemorySiteOptions = {}): MemorySite {
 
   const ports: AppPorts = {
     jira: {
+      listProjects: async (accountId) => (strangers.includes(accountId) ? [] : [...PROJECTS]),
+
       findProject: async (projectKey) => PROJECTS.find(({ key }) => key === projectKey) ?? null,
 
       getAccess: async (_project, accountId) => {

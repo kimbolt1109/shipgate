@@ -120,6 +120,43 @@ describe("what a person does in Jira", () => {
   });
 });
 
+describe("the page under Apps, which is not open in a project", () => {
+  const askThere = <Name extends keyof ResolverAnswers>(
+    resolver: Name,
+    payload: object,
+    accountId = "member",
+  ): Promise<Reply<ResolverAnswers[Name]>> =>
+    post(`/api/resolvers/${resolver}`, {
+      payload,
+      context: { accountId, extension: { type: "jira:globalPage" } },
+    });
+
+  it("offers the projects and answers for the one that was chosen", async () => {
+    expect(await askThere("listProjects", {})).toMatchObject({
+      ok: true,
+      data: [{ key: "SHOP" }, { key: "OPS" }],
+    });
+    expect(await askThere("listVersions", { projectKey: "OPS" })).toMatchObject({
+      ok: true,
+      data: { projectKey: "OPS" },
+    });
+    expect(await askThere("listVersions", {})).toMatchObject({ ok: false });
+  });
+
+  it("shows a stranger no project, not even one they name", async () => {
+    expect(await askThere("listProjects", {}, "stranger")).toEqual({ ok: true, data: [] });
+    expect(await askThere("listVersions", { projectKey: "SHOP" }, "stranger")).toMatchObject({
+      ok: false,
+      error: { message: "SHOP does not exist, or you may not see it." },
+    });
+    expect(await askThere("listProjects", {}, "")).toMatchObject({ ok: false });
+  });
+
+  it("does not let the browser choose another project on the page inside a project", async () => {
+    expect((await ask("listVersions", { projectKey: "OPS" })).projectKey).toBe("SHOP");
+  });
+});
+
 describe("what an agent does", () => {
   it("lists the versions, checks one, drafts the notes and asks for an exception", async () => {
     await addPracticeData();

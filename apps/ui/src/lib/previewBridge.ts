@@ -7,18 +7,20 @@ const SITE_PATHS = /^\/(browse|wiki)(\/|$)/u;
 
 /**
  * Stands in for Jira during development, and talks to the local server of apps/forge.
- * The address picks the project, such as `/?project=SHOP`.
+ * The address picks the project, such as `/?project=SHOP`. With `/?module=home` there is none, as on
+ * the page under Apps.
  */
 export function createPreviewBridge(
   location: Pick<Location, "search" | "origin" | "assign"> = window.location,
 ): Bridge {
   const address = new URLSearchParams(location.search);
+  const moduleKey = address.get("module") ?? "releases";
   const context = {
     accountId: "preview",
-    extension: { project: { key: address.get("project") ?? "SHOP" } },
+    extension: moduleKey === "home" ? {} : { project: { key: address.get("project") ?? "SHOP" } },
   };
   return {
-    moduleKey: address.get("module") ?? "releases",
+    moduleKey,
     siteUrl: location.origin,
     ask: async <Name extends keyof ResolverAnswers>(
       name: Name,

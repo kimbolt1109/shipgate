@@ -1,5 +1,5 @@
 app:
-  id: ari:cloud:ecosystem::app/register-via-forge-cli
+  id: ari:cloud:ecosystem::app/406719d9-c4af-476e-bf0a-4e596366a1aa
   description: Tells you whether a Jira version may ship, from what is in Jira and Confluence.
   runtime:
     name: nodejs24.x
@@ -21,6 +21,13 @@ app:
       - version
 
 modules:
+  jira:globalPage:
+    - key: home
+      title: ShipGate
+      icon: resource:screens;icon.svg
+      resource: screens
+      resolver:
+        function: resolver
   jira:projectPage:
     - key: releases
       title: ShipGate

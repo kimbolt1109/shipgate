@@ -2,12 +2,15 @@
 
 ShipGate answers one question: may this Jira version ship? It reads the version, its issues and
 their links from Jira, and the release notes and release freezes from Confluence. People see the
-answer on a page of the Jira project. A coding agent gets the same answer over MCP before it tags,
+answer on a page in Jira. A coding agent gets the same answer over MCP before it tags,
 publishes or deploys.
 
 It is an Atlassian Forge app, made for
 [Codegeist 2026](https://codegeist2026.devpost.com) in the category Apps for Software Teams, with
 the bonus Best app with Atlassian MCP.
+
+[Watch the demo (1 minute)](https://youtu.be/yDAS_BJKZlw) or
+[install it on your site](https://developer.atlassian.com/console/install/406719d9-c4af-476e-bf0a-4e596366a1aa?signature=AYABeImxd1fcW4aJUUT8NqmHL1sAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBA6hTAYU5coIP0SeZtBdmtgAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDE9by7QFoYYCUwFL2AIBEIA78AmzTKrT6SIrPOFASwI3YGIl2HRF7tHUb%2BpoVWLOJXDAhw%2FjSpaiBn%2F5TttzNbo%2BknyKm1EH6D%2BJYnAAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgF%2FzNh4l902j9EvVU%2FHSt%2BtAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMjgB3HJ5iwC4g9IO6AgEQgDv9YC7VnQpjzj9z9EojMxVWbIRGG0rcw1w4rLbikICsmYIxz56CkLuQkNQeETFC1eHMEcVPK3me8wP9ZwAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAZwyCrO%2FnTRVesS9GOKne20AAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAzY7qn%2FlzDIwuC%2FGH8CARCAO66LhDYNcbbBLkTr6XrRjI47t4zfrhYC9J6pNswoG4a7iOi7rGTawU9T%2BkoXZacst2j2xBguymil%2FLjVAgAAAAAMAAAQAAAAAAAAAAAAAAAAAEBgR57o8EkmTN4oWp3LVXT%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJNwzSLQeM6ya%2FHlfQQSOV5NQxMjMRC9UV131SJLsT%2F3gtFD%2BA0AiJK06WAbctf6w46OeJJI0hs7K0StUGt1iJYtgk%3D&product=jira&product=confluence).
 
 ## Why
 
@@ -24,8 +27,9 @@ administers the project can accept it, on the ShipGate page in Jira. No tool can
 
 1. Install the app on a site with Jira. Tick Confluence during the installation, because that is
    where release notes and freezes live.
-2. Open a Jira project that you administer and that uses releases. Choose **ShipGate** in the tabs
-   of the project.
+2. In Jira, open **Apps** and then **ShipGate**. Choose a project that you administer and that uses
+   releases. ShipGate is also a page inside each project: choose **+** in the project's navigation,
+   then **Apps** and **ShipGate**.
 3. Under "Practice data", choose a Confluence space and then **Add practice data**. The app adds
    two versions, seven issues and three pages. Each name ends in (practice).
 
@@ -56,9 +60,15 @@ The Rovo agent in Jira and Confluence uses the same four.
 
 To connect an agent outside Atlassian:
 
-1. A site admin switches the tools on in Atlassian Administration, under Connected apps.
-2. Add the address `https://mcp.atlassian.com/forge/<app id>` to the agent as an MCP server, and sign
-   in with your Atlassian account.
+1. A site admin opens the site in Atlassian Administration, then **Connected apps**, then **View app
+   details** for ShipGate, and chooses **Enable tools** under Tools.
+2. Add `https://mcp.atlassian.com/forge/406719d9-c4af-476e-bf0a-4e596366a1aa` to the agent as an
+   HTTP MCP server, and sign in with your Atlassian account. In Claude Code:
+
+   ```sh
+   claude mcp add --transport http shipgate https://mcp.atlassian.com/forge/406719d9-c4af-476e-bf0a-4e596366a1aa
+   ```
+
 3. Give the agent [skills/shipgate/SKILL.md](skills/shipgate/SKILL.md). It says when to call which
    tool and how to read the answer. In Claude Code, copy the folder `skills/shipgate` into
    `.claude/skills` of your repository.

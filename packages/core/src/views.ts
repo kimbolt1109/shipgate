@@ -1,4 +1,4 @@
-import type { PageLabel } from "./ports";
+import type { PageLabel, Project } from "./ports";
 import type { ReleaseReport, ReleaseResult, Version } from "./releaseReport";
 
 /** What a resolver or an action sends back: the answer, or a reason a person can act on. */
@@ -59,6 +59,7 @@ export interface PracticeData {
 
 /** What each resolver answers, by name. The app and its screens are both checked against it. */
 export interface ResolverAnswers {
+  readonly listProjects: readonly Project[];
   readonly listVersions: VersionList;
   readonly checkVersion: VersionCheck;
   readonly askForException: VersionCheck;

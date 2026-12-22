@@ -7,6 +7,7 @@ and no advertising.
 
 - The unreleased versions of the Jira project you open or ask about, and their issues: summary,
   status, type, labels, links and the names of the assignee, reporter and creator.
+- The names of the Jira projects you may browse, so that you can choose one.
 - Whether you may browse and administer that project.
 - Confluence pages with the label `release-notes` or `release-freeze`.
 - The names of your Confluence spaces, so that you can choose where the practice pages go.

@@ -38,10 +38,17 @@ export function createResolverHandlers(
     <T>(name: string, run: (reader: Reader, payload: JsonObject) => Promise<T>) =>
     (request: ResolverRequest): Promise<Reply<T>> =>
       toReply(logger, name, () =>
-        run(readReader(asObject(request.context)), asObject(request.payload)),
+        run(
+          readReader(asObject(request.context), asObject(request.payload)),
+          asObject(request.payload),
+        ),
       );
 
   return {
+    listProjects: (request) =>
+      toReply(logger, "listProjects", () =>
+        releases.listProjects(readAccountId(asObject(request.context))),
+      ),
     listVersions: answer("listVersions", (reader) => releases.listVersions(reader)),
     checkVersion: answer("checkVersion", (reader, payload) =>
       releases.checkVersion(reader, { versionId: readVersionId(payload) }),
@@ -80,16 +87,29 @@ export function createForgeResolver(
   return resolver.getDefinitions();
 }
 
-/** Both the project and the person come from Jira's side, never from what the browser sent. */
-function readReader(context: JsonObject): Reader {
+/**
+ * The person always comes from Jira's side. So does the project, on the page inside a project. The
+ * page under Apps belongs to no project, so there the browser names one, and `openProject` lets
+ * only people in who may browse it.
+ */
+function readReader(context: JsonObject, payload: JsonObject): Reader {
+  const accountId = readAccountId(context);
+  const openedIn = readPath(context, "extension", "project");
+  const isInProject = readOptionalText(openedIn, "key") !== undefined;
+  return {
+    accountId,
+    projectKey: isInProject
+      ? readProjectKey(openedIn, "key")
+      : readProjectKey(payload, "projectKey"),
+  };
+}
+
+function readAccountId(context: JsonObject): string {
   const accountId = readOptionalText(context, "accountId");
   if (accountId === undefined) {
     throw new InvalidInputError("ShipGate needs to know who is asking. Sign in and try again.");
   }
-  return {
-    accountId,
-    projectKey: readProjectKey(readPath(context, "extension", "project"), "key"),
-  };
+  return accountId;
 }
 
 function readChoice(payload: JsonObject): FindingChoice {

@@ -48,6 +48,40 @@ function answerSearchWith(total: number): void {
 }
 
 describe("projects and who may use them", () => {
+  const SEARCH_PROJECTS = "/rest/api/3/project/search";
+  const page = (values: object[], isLast = true): Response => json({ values, isLast });
+  const business = { id: "3", key: "HR", name: "People", projectTypeKey: "business" };
+  const software = { id: "4", key: "WEB", name: "Web shop", projectTypeKey: "software" };
+  const secret = { id: "5", key: "SECRET", name: "Secret", projectTypeKey: "software" };
+
+  it("lists every page of projects the account may browse, software first", async () => {
+    answerWith({
+      [`${SEARCH_PROJECTS}?orderBy=name&startAt=0`]: page([business, secret], false),
+      [`${SEARCH_PROJECTS}?orderBy=name&startAt=2`]: page([software]),
+      [CHECK]: json({ projectPermissions: [{ permission: "BROWSE_PROJECTS", projects: [3, 4] }] }),
+    });
+
+    expect((await jira.listProjects("them")).map(({ key }) => key)).toEqual(["WEB", "HR"]);
+    expect(atlassian.requests.map(({ identity }) => identity)).toEqual(["app", "app", "app"]);
+    expect(atlassian.requests.at(-1)?.body).toMatchObject({ accountId: "them" });
+  });
+
+  it("lists what the person sees when Jira will not tell the app about others", async () => {
+    answerWith({
+      [SEARCH_PROJECTS]: ({ identity }) =>
+        page(identity === "app" ? [software, secret] : [software]),
+      [CHECK]: json({ errorMessages: ["Admins only"] }, 403),
+    });
+
+    expect((await jira.listProjects("me")).map(({ key }) => key)).toEqual(["WEB"]);
+  });
+
+  it("asks nothing about permissions when there is no project", async () => {
+    answerWith({ [SEARCH_PROJECTS]: page([]) });
+
+    expect(await jira.listProjects("me")).toEqual([]);
+  });
+
   it("reads a project as the app, and calls a hidden one missing", async () => {
     answerWith({
       "/rest/api/3/project/SHOP": json({ ...PROJECT, style: "next-gen" }),
@@ -77,6 +111,7 @@ describe("projects and who may use them", () => {
         path: CHECK,
         body: {
           accountId: "them",
+          globalPermissions: ["ADMINISTER"],
           projectPermissions: [
             { projects: [10000], permissions: ["BROWSE_PROJECTS", "ADMINISTER_PROJECTS"] },
           ],
@@ -85,12 +120,23 @@ describe("projects and who may use them", () => {
     ]);
   });
 
+  it("counts a Jira admin as an admin of every project, as Jira does for versions", async () => {
+    answerWith({
+      [CHECK]: json({
+        projectPermissions: [{ permission: "BROWSE_PROJECTS", projects: [10000] }],
+        globalPermissions: ["ADMINISTER"],
+      }),
+    });
+
+    expect(await jira.getAccess(PROJECT, "boss")).toEqual({ canBrowse: true, canAdminister: true });
+  });
+
   it.each([401, 403])(
     "asks as the person when Jira will not tell the app about others (%i)",
     async (status) => {
       answerWith({
         [CHECK]: json({ errorMessages: ["Admins only"] }, status),
-        "/rest/api/3/mypermissions?projectKey=SHOP&permissions=BROWSE_PROJECTS,ADMINISTER_PROJECTS":
+        "/rest/api/3/mypermissions?projectKey=SHOP&permissions=BROWSE_PROJECTS,ADMINISTER_PROJECTS,ADMINISTER":
           json({
             permissions: {
               BROWSE_PROJECTS: { havePermission: true },

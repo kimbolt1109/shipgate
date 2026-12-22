@@ -51,6 +51,8 @@ export interface ReasonedChoice extends FindingChoice {
 }
 
 export interface ReleaseService {
+  /** The projects this account may browse, to choose from outside of a project. */
+  listProjects(accountId: string): Promise<readonly Project[]>;
   listVersions(reader: Reader): Promise<VersionList>;
   checkVersion(reader: Reader, version: VersionSelector): Promise<VersionCheck>;
   askForException(reader: Reader, choice: ReasonedChoice): Promise<VersionCheck>;
@@ -223,6 +225,8 @@ export function createReleaseService(deps: ReleaseServiceDeps): ReleaseService {
   };
 
   return {
+    listProjects: (accountId) => jira.listProjects(accountId),
+
     listVersions: async (reader) => {
       const { project } = await openProject(jira, reader);
       const [versions, practice] = await Promise.all([

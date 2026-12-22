@@ -9,14 +9,8 @@
   --font-page-title: var(--ds-font-heading-medium, normal 653 1.25rem/1.5rem var(--stack));
   --font-title: var(--ds-font-heading-small, normal 653 1rem/1.25rem var(--stack));
   --font-subtitle: var(--ds-font-heading-xsmall, normal 653 0.875rem/1.25rem var(--stack));
-  --font-code: var(
-    --ds-font-family-code,
-    "Atlassian Mono",
-    ui-monospace,
-    Menlo,
-    Consolas,
-    monospace
-  );
+  /* Not the token: it ends in plain monospace, which is a bitmap font on some systems. */
+  --font-code: "Atlassian Mono", ui-monospace, Menlo, Consolas, monospace;
   --text: var(--ds-text, #292a2e);
   --text-subtle: var(--ds-text-subtle, #505258);
   --link: var(--ds-link, #1868db);
@@ -118,6 +112,13 @@ details[open] > summary {
 
 .hint {
   font: var(--font-small);
+}
+
+/* Only on the page under Apps, above everything else */
+
+.project-picker {
+  max-width: 272px;
+  padding: 8px 4px 16px;
 }
 
 /* The page: versions beside the report, practice data under the versions */

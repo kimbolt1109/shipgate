@@ -123,6 +123,18 @@ describe("manifest.yml validity", () => {
 });
 
 describe("manifest.yml wiring", () => {
+  it("puts one page called ShipGate under Apps, for everyone who does not know the other one", () => {
+    expect(listModules("jira:globalPage")).toEqual([
+      {
+        key: "home",
+        title: "ShipGate",
+        icon: "resource:screens;icon.svg",
+        resource: "screens",
+        resolver: { function: "resolver" },
+      },
+    ]);
+  });
+
   it("puts one page called ShipGate into every project", () => {
     expect(listModules("jira:projectPage")).toEqual([
       {

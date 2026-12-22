@@ -14,9 +14,14 @@ import { asList, asObject, asText, readPath, type JsonObject } from "@/lib/json"
 
 import { isRefusal, readJson } from "./atlassianResponse";
 
+type Identity = ReturnType<typeof api.asApp> | ReturnType<typeof api.asUser>;
+
 const JSON_HEADERS = { Accept: "application/json", "Content-Type": "application/json" };
 const VERSION_PAGE_SIZE = 50;
 const ISSUE_PAGE_SIZE = 100;
+const PROJECT_PAGE_SIZE = 50;
+/** Jira answers for at most 1,000 permissions at once, and a longer list is no help to choose from. */
+const MAX_PROJECTS = 500;
 /** Jira takes no more ids than this to reconcile its search with. */
 const MAX_RECONCILED = 50;
 /** The three people are the only way to a name without the scope to read users. */
@@ -34,14 +39,27 @@ const PERSON_FIELDS = ["assignee", "reporter", "creator"];
 
 export function createJiraReleases(): JiraReleasesPort {
   return {
+    listProjects: async (accountId) => {
+      const projects = await searchProjects(api.asApp());
+      try {
+        const question = { accountId, permissions: ["BROWSE_PROJECTS"] };
+        const { byProject } = await askForGrants(projects, question);
+        return projects.filter(({ id }) => isGranted(byProject, "BROWSE_PROJECTS", id));
+      } catch (error) {
+        if (isRefusal(error, 401, 403)) {
+          return searchProjects(api.asUser());
+        }
+        throw error;
+      }
+    },
+
     findProject: async (projectKey) => {
       try {
         const project = await readJson(
           api.asApp().requestJira(route`/rest/api/3/project/${projectKey}`),
           `read the project ${projectKey}`,
         );
-        const { id, key, name } = asObject(project);
-        return { id: asText(id), key: asText(key), name: asText(name) };
+        return toProject(asObject(project));
       } catch (error) {
         if (isRefusal(error, 404)) {
           return null;
@@ -125,30 +143,85 @@ export function createJiraReleases(): JiraReleasesPort {
   };
 }
 
+/** Jira lets its admins manage the versions of every project, whether they hold its admin role or not. */
 async function askAboutAccount(project: Project, accountId: string): Promise<ProjectAccess> {
-  const projectId = Number(project.id);
-  const answer = await readJson(
-    api.asApp().requestJira(route`/rest/api/3/permissions/check`, {
-      method: "POST",
-      headers: JSON_HEADERS,
-      body: JSON.stringify({
-        accountId,
-        projectPermissions: [
-          { projects: [projectId], permissions: ["BROWSE_PROJECTS", "ADMINISTER_PROJECTS"] },
-        ],
-      }),
-    }),
-    `check who may use ${project.key}`,
-  );
-  const grants = asList(asObject(answer).projectPermissions).map(asObject);
-  const isGranted = (permission: string): boolean =>
-    grants.some(
-      (grant) => grant.permission === permission && asList(grant.projects).includes(projectId),
-    );
+  const { byProject, global } = await askForGrants([project], {
+    accountId,
+    permissions: ["BROWSE_PROJECTS", "ADMINISTER_PROJECTS"],
+    globalPermissions: ["ADMINISTER"],
+  });
   return {
-    canBrowse: isGranted("BROWSE_PROJECTS"),
-    canAdminister: isGranted("ADMINISTER_PROJECTS"),
+    canBrowse: isGranted(byProject, "BROWSE_PROJECTS", project.id),
+    canAdminister:
+      isGranted(byProject, "ADMINISTER_PROJECTS", project.id) || global.includes("ADMINISTER"),
   };
+}
+
+interface GrantQuestion {
+  readonly accountId: string;
+  readonly permissions: readonly string[];
+  readonly globalPermissions?: readonly string[];
+}
+
+interface Grants {
+  readonly byProject: readonly JsonObject[];
+  readonly global: readonly unknown[];
+}
+
+async function askForGrants(
+  projects: readonly Project[],
+  { accountId, permissions, globalPermissions = [] }: GrantQuestion,
+): Promise<Grants> {
+  if (projects.length === 0) {
+    return { byProject: [], global: [] };
+  }
+  const answer = asObject(
+    await readJson(
+      api.asApp().requestJira(route`/rest/api/3/permissions/check`, {
+        method: "POST",
+        headers: JSON_HEADERS,
+        body: JSON.stringify({
+          accountId,
+          globalPermissions,
+          projectPermissions: [{ projects: projects.map(({ id }) => Number(id)), permissions }],
+        }),
+      }),
+      `check who may use ${projects.length === 1 ? (projects[0]?.key ?? "") : "these projects"}`,
+    ),
+  );
+  return {
+    byProject: asList(answer.projectPermissions).map(asObject),
+    global: asList(answer.globalPermissions),
+  };
+}
+
+function isGranted(grants: readonly JsonObject[], permission: string, projectId: string): boolean {
+  return grants.some(
+    (grant) =>
+      grant.permission === permission && asList(grant.projects).includes(Number(projectId)),
+  );
+}
+
+async function searchProjects(identity: Identity): Promise<Project[]> {
+  const found: JsonObject[] = [];
+  let isLast = false;
+  while (!isLast && found.length < MAX_PROJECTS) {
+    const page = asObject(
+      await readJson(
+        identity.requestJira(
+          route`/rest/api/3/project/search?orderBy=name&startAt=${String(found.length)}&maxResults=${String(PROJECT_PAGE_SIZE)}`,
+        ),
+        "list the projects",
+      ),
+    );
+    const values = asList(page.values).map(asObject);
+    found.push(...values);
+    isLast = page.isLast !== false || values.length === 0;
+  }
+  const isSoftware = (project: JsonObject): boolean => project.projectTypeKey === "software";
+  return [...found.filter(isSoftware), ...found.filter((project) => !isSoftware(project))].map(
+    toProject,
+  );
 }
 
 /** For sites that do not let the app ask about other people. */
@@ -158,7 +231,7 @@ async function askAsThePerson({ key }: Project): Promise<ProjectAccess> {
       api
         .asUser()
         .requestJira(
-          route`/rest/api/3/mypermissions?projectKey=${key}&permissions=${"BROWSE_PROJECTS,ADMINISTER_PROJECTS"}`,
+          route`/rest/api/3/mypermissions?projectKey=${key}&permissions=${"BROWSE_PROJECTS,ADMINISTER_PROJECTS,ADMINISTER"}`,
         ),
       `check who may use ${key}`,
     );
@@ -166,7 +239,7 @@ async function askAsThePerson({ key }: Project): Promise<ProjectAccess> {
       readPath(answer, "permissions", permission).havePermission === true;
     return {
       canBrowse: isGranted("BROWSE_PROJECTS"),
-      canAdminister: isGranted("ADMINISTER_PROJECTS"),
+      canAdminister: isGranted("ADMINISTER_PROJECTS") || isGranted("ADMINISTER"),
     };
   } catch (error) {
     if (isRefusal(error, 404)) {
@@ -221,6 +294,10 @@ function addPeople(people: Map<string, string>, fields: JsonObject): void {
       people.set(asText(accountId), asText(displayName));
     }
   }
+}
+
+function toProject({ id, key, name }: JsonObject): Project {
+  return { id: asText(id), key: asText(key), name: asText(name) };
 }
 
 function toVersion({ id, name, releaseDate }: JsonObject): Version {

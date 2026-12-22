@@ -20,6 +20,8 @@ export interface IssueList {
 }
 
 export interface JiraReleasesPort {
+  /** The projects this account may browse. Software projects first, then by name. */
+  listProjects(accountId: string): Promise<Project[]>;
   /** Null when the project is missing or hidden from the app. */
   findProject(projectKey: string): Promise<Project | null>;
   getAccess(project: Project, accountId: string): Promise<ProjectAccess>;
