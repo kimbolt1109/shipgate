@@ -143,7 +143,9 @@ function NotCheckedList({ report: { notChecked } }: { readonly report: ReleaseRe
   );
 }
 
-function suggestQuestion({ result, version: { name } }: ReleaseReport): string {
+/** Names the project, because the agent does not see which one the page shows. */
+function suggestQuestion({ projectKey, result, version }: ReleaseReport): string {
+  const name = `${version.name} of project ${projectKey}`;
   switch (result) {
     case "NOT_READY":
       return `What do I have to do before ${name} can ship?`;

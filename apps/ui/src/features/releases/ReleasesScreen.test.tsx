@@ -203,7 +203,9 @@ describe("the report of a version", () => {
 
     await user.click(await screen.findByRole("button", { name: "Ask Rovo" }));
 
-    expect(bridge.agentQuestions).toEqual(["What do I have to do before 1.4.0 can ship?"]);
+    expect(bridge.agentQuestions).toEqual([
+      "What do I have to do before 1.4.0 of project SHOP can ship?",
+    ]);
   });
 });
 

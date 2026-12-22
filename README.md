@@ -42,7 +42,7 @@ administers the project can accept it, on the ShipGate page in Jira. No tool can
    **Check again** on version 1.3.0, and it is not ready any more.
 5. On a finding, choose **Accept with a reason**. Your name and the reason stay with the finding,
    and the issue gets a comment. **Undo** takes it back. A freeze cannot be accepted.
-6. Open Rovo, choose the ShipGate agent and ask "What do I have to do before this version can ship?"
+6. Choose **Ask Rovo** at the end of a version's report. The ShipGate agent says what is left to do.
 7. **Remove practice data** deletes what the app created, and nothing else. Do that before you check
    real versions: the practice freeze counts for the whole site, and the practice notes also count for
    a real 1.3.0 or 1.4.0 of the same project.
